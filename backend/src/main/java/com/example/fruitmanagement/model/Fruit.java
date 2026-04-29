@@ -6,6 +6,7 @@ public class Fruit {
     private String category;
     private Double price;
     private Integer stock;
+    private Integer lowStockThreshold = 10;
 
     public Fruit() {
     }
@@ -16,6 +17,15 @@ public class Fruit {
         this.category = category;
         this.price = price;
         this.stock = stock;
+    }
+
+    public Fruit(Long id, String name, String category, Double price, Integer stock, Integer lowStockThreshold) {
+        this.id = id;
+        this.name = name;
+        this.category = category;
+        this.price = price;
+        this.stock = stock;
+        this.lowStockThreshold = lowStockThreshold;
     }
 
     public Long getId() {
@@ -56,5 +66,17 @@ public class Fruit {
 
     public void setStock(Integer stock) {
         this.stock = stock;
+    }
+
+    public Integer getLowStockThreshold() {
+        return lowStockThreshold;
+    }
+
+    public void setLowStockThreshold(Integer lowStockThreshold) {
+        this.lowStockThreshold = lowStockThreshold;
+    }
+
+    public boolean isLowStock() {
+        return stock != null && lowStockThreshold != null && stock <= lowStockThreshold;
     }
 }
