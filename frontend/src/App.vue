@@ -64,6 +64,34 @@ function showToast(message, type = "success") {
   }, 3000);
 }
 
+async function parseResponse(res) {
+  const text = await res.text();
+  if (!text) {
+    return { success: res.ok, data: null };
+  }
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    return { success: res.ok, data: text };
+  }
+}
+
+function getErrorMessage(status, data) {
+  if (data && data.message) {
+    return data.message;
+  }
+  switch (status) {
+    case 404:
+      return "未找到该数据";
+    case 400:
+      return "请求参数错误";
+    case 500:
+      return "服务器内部错误";
+    default:
+      return `操作失败 (${status})`;
+  }
+}
+
 function buildQueryParams() {
   const params = new URLSearchParams();
   if (filters.keyword) params.append("keyword", filters.keyword);
@@ -196,7 +224,7 @@ async function submitForm() {
       body: JSON.stringify(payload)
     });
     
-    const data = await res.json();
+    const data = await parseResponse(res);
     
     if (res.ok && data.success) {
       showToast(data.message, "success");
@@ -204,10 +232,10 @@ async function submitForm() {
       await fetchFruits();
       await fetchLowStockFruits();
     } else {
-      showToast(data.message || "操作失败", "error");
+      showToast(getErrorMessage(res.status, data), "error");
     }
   } catch (e) {
-    showToast("网络错误", "error");
+    showToast("网络错误，请检查后端服务是否启动", "error");
   }
 }
 
@@ -232,17 +260,17 @@ async function executeDelete() {
     const res = await fetch(`${apiBase}/${deleteTarget.value.id}`, { 
       method: "DELETE" 
     });
-    const data = await res.json();
+    const data = await parseResponse(res);
     
     if (res.ok && data.success) {
       showToast(data.message, "success");
       await fetchFruits();
       await fetchLowStockFruits();
     } else {
-      showToast(data.message || "删除失败", "error");
+      showToast(getErrorMessage(res.status, data), "error");
     }
   } catch (e) {
-    showToast("网络错误", "error");
+    showToast("网络错误，请检查后端服务是否启动", "error");
   } finally {
     showDeleteConfirm.value = false;
     deleteTarget.value = null;
@@ -272,7 +300,7 @@ async function executeRestock() {
       `${apiBase}/${selectedFruit.value.id}/restock?quantity=${restockQuantity.value}`,
       { method: "POST" }
     );
-    const data = await res.json();
+    const data = await parseResponse(res);
     
     if (res.ok && data.success) {
       showToast(data.message, "success");
@@ -280,10 +308,10 @@ async function executeRestock() {
       await fetchFruits();
       await fetchLowStockFruits();
     } else {
-      showToast(data.message || "补货失败", "error");
+      showToast(getErrorMessage(res.status, data), "error");
     }
   } catch (e) {
-    showToast("网络错误", "error");
+    showToast("网络错误，请检查后端服务是否启动", "error");
   }
 }
 
